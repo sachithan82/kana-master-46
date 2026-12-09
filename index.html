@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kana Master 46 — JLPT N5 Hiragana &amp; Katakana Practice</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>あ</text></svg>" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+
+<style>
+  :root{
+    --bg:#090b10;
+    --bg-2:#0d1016;
+    --glass:rgba(255,255,255,.055);
+    --glass-strong:rgba(255,255,255,.09);
+    --border:rgba(255,255,255,.1);
+    --text:#eef0f4;
+    --text-dim:#9aa3b2;
+    --hira:#ef233c;
+    --hira-dim:rgba(239,35,60,.18);
+    --kata:#3b82f6;
+    --kata-dim:rgba(59,130,246,.18);
+    --good:#2dd97a;
+    --good-dim:rgba(45,217,122,.16);
+    --bad:#ff5d6c;
+    --bad-dim:rgba(255,93,108,.16);
+    --jp-font:'Klee One', 'Noto Sans JP', serif;
+    --ui-font:'Plus Jakarta Sans', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--ui-font);
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(239,35,60,.10), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(59,130,246,.12), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    min-height:100%;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    overflow-x:hidden;
+  }
+  [lang="ja"]{font-family:var(--jp-font);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;}
+
+  /* ambient orbs */
+  .orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;z-index:0;pointer-events:none;
+    animation:float 18s ease-in-out infinite;}
+  .orb1{width:340px;height:340px;background:var(--hira);top:-120px;left:-100px;animation-duration:22s;}
+  .orb2{width:300px;height:300px;background:var(--kata);bottom:-100px;right:-80px;animation-duration:26s;animation-delay:-6s;}
+  .orb3{width:220px;height:220px;background:#a855f7;top:40%;left:60%;opacity:.18;animation-duration:30s;animation-delay:-12s;}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(40px,-30px) scale(1.08);}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* top bar (home) */
+  .topnav{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .glyph{font-size:34px;line-height:1;background:linear-gradient(135deg,var(--hira),var(--kata));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .brand h1{font-size:19px;margin:0;letter-spacing:.2px;}
+  .brand span{display:block;font-size:12px;color:var(--text-dim);}
+  .nav-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+  button{font-family:var(--ui-font);cursor:pointer;}
+  .btn{
+    border:1px solid var(--border);background:var(--glass);color:var(--text);
+    padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+    backdrop-filter:blur(10px);
+  }
+  .btn:hover{background:var(--glass-strong);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent;}
+  .btn.accent-h{border-color:rgba(239,35,60,.5);color:#ff8a93;}
+  .btn.accent-k{border-color:rgba(59,130,246,.5);color:#8fbcff;}
+  .btn.small{padding:7px 12px;font-size:12.5px;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  .card{
+    background:var(--glass);border:1px solid var(--border);border-radius:18px;
+    padding:22px;backdrop-filter:blur(14px);
+    animation:enter .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes enter{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:22px;}
+  @media (max-width:760px){.hero{grid-template-columns:1fr;}}
+  .hero h2{margin:0 0 8px;font-size:26px;}
+  .hero p{color:var(--text-dim);margin:0 0 16px;font-size:14.5px;line-height:1.55;}
+  .user-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+    background:var(--glass-strong);border:1px solid var(--border);}
+  .user-pill img{width:34px;height:34px;border-radius:50%;}
+  .user-pill .u-meta{line-height:1.25;}
+  .user-pill .u-meta b{font-size:13.5px;}
+  .user-pill .u-meta small{color:var(--text-dim);font-size:11.5px;}
+
+  .test-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;}
+  @media (max-width:700px){.test-grid{grid-template-columns:1fr;}}
+  .test-card{position:relative;overflow:hidden;cursor:pointer;transition:transform .2s ease, box-shadow .2s ease;}
+  .test-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.35);}
+  .test-card .big{font-size:46px;margin-bottom:6px;}
+  .test-card.hira{border-color:rgba(239,35,60,.4);}
+  .test-card.hira .big{color:var(--hira);}
+  .test-card.kata{border-color:rgba(59,130,246,.4);}
+  .test-card.kata .big{color:var(--kata);}
+  .test-card h3{margin:0 0 4px;font-size:18px;}
+  .test-card p{margin:0 0 14px;color:var(--text-dim);font-size:13px;}
+  .mode-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px;flex-wrap:wrap;gap:10px;}
+  .section-head h3{margin:0;font-size:16px;}
+
+  /* reference grid */
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px;}
+  .ref-cell{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:10px 4px;text-align:center;
+    transition:background .15s ease, transform .1s ease;}
+  .ref-cell:hover{background:var(--glass-strong);transform:scale(1.05);}
+  .ref-cell .k{font-size:22px;display:block;}
+  .ref-cell .r{font-size:11px;color:var(--text-dim);}
+
+  /* sticky quiz bar */
+  .quiz-bar{position:sticky;top:0;z-index:30;padding:12px 16px;margin:-28px -20px 20px;
+    background:rgba(9,11,16,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+  .quiz-bar::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+    background:rgba(9,11,16,.78);z-index:31;}
+  .quiz-bar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto;}
+  .quiz-title{font-size:14px;font-weight:700;}
+  .quiz-title small{display:block;color:var(--text-dim);font-weight:500;font-size:11.5px;}
+  .progress-track{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;max-width:1100px;margin:10px auto 0;}
+  .progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--hira),var(--kata));
+    width:0%;transition:width .35s ease;}
+  .count-pill{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--border);}
+
+  /* questions */
+  .qlist{display:flex;flex-direction:column;gap:14px;}
+  .qcard{padding:18px;}
+  .qcard .qtop{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .qnum{font-size:12px;color:var(--text-dim);font-weight:700;background:var(--glass-strong);
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;}
+  .prompt{font-size:30px;font-weight:600;}
+  .prompt.romaji{font-family:var(--ui-font);font-size:24px;letter-spacing:.4px;}
+  .options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media (max-width:640px){.options{grid-template-columns:repeat(2,1fr);}}
+  .opt{
+    position:relative;border:1.5px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center;
+    background:rgba(255,255,255,.03);transition:all .15s ease;font-size:19px;
+  }
+  .opt.romajiopt{font-size:15px;font-family:var(--ui-font);font-weight:600;}
+  .opt:hover{border-color:rgba(255,255,255,.3);}
+  .opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;}
+  .opt.checked{border-color:#fff;background:rgba(255,255,255,.1);animation:pop .22s ease;}
+  @keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.08);}100%{transform:scale(1);}}
+  .qcard.graded.correct{border-color:rgba(45,217,122,.5);}
+  .qcard.graded.wrong{border-color:rgba(255,93,108,.5);}
+  .opt.show-correct{border-color:var(--good);background:var(--good-dim);}
+  .opt.show-wrong{border-color:var(--bad);background:var(--bad-dim);}
+
+  .submit-bar{position:sticky;bottom:0;margin-top:18px;padding:14px 16px;border-radius:16px;
+    background:rgba(9,11,16,.85);backdrop-filter:blur(16px);border:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+
+  /* scorecard */
+  .score-card{text-align:center;padding:36px 20px;}
+  .score-card .pct{font-size:58px;font-weight:800;background:linear-gradient(135deg,var(--hira),var(--kata));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .score-card .sub{color:var(--text-dim);margin-top:4px;}
+  .score-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap;}
+
+  /* leaderboard */
+  .lb-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--glass);font-size:12.5px;font-weight:600;color:var(--text-dim);}
+  .tab.active{background:var(--glass-strong);color:var(--text);border-color:rgba(255,255,255,.35);}
+  .search-input{background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-size:13px;min-width:200px;}
+  table.lb{width:100%;border-collapse:collapse;font-size:13px;}
+  table.lb th{text-align:left;color:var(--text-dim);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);font-size:11.5px;text-transform:none;}
+  table.lb td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle;}
+  table.lb tr:hover td{background:rgba(255,255,255,.03);}
+  .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;}
+  .badge.hira{background:var(--hira-dim);color:#ff8a93;}
+  .badge.kata{background:var(--kata-dim);color:#8fbcff;}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;}
+  .status-pill.live{background:var(--good-dim);color:#5fe3a0;}
+  .status-pill.local{background:rgba(255,255,255,.08);color:var(--text-dim);}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+  /* toasts */
+  #toasts{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+  .toast{background:rgba(20,22,28,.95);border:1px solid var(--border);padding:12px 16px;border-radius:12px;
+    font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toastIn .25s ease;max-width:300px;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  .hidden{display:none !important;}
+  .muted{color:var(--text-dim);}
+  .empty{padding:30px;text-align:center;color:var(--text-dim);font-size:13.5px;}
+
+  .login-gate{max-width:420px;margin:60px auto;text-align:center;padding:36px 26px;}
+  .login-gate .glyph{font-size:46px;margin-bottom:10px;}
+  .login-gate h2{margin:0 0 8px;}
+  .login-gate p{color:var(--text-dim);font-size:13.5px;margin-bottom:22px;}
+  .google-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:none;
+    border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;}
+  .google-btn svg{width:18px;height:18px;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<div id="toasts"></div>
+
+<div class="wrap" id="app"></div>
+
+<script type="module">
+/* ============================================================
+   FIREBASE CONFIG — paste your project's web config below.
+   Spark (free) plan: Google Auth + Firestore are both covered.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+let fb = { ok:false };
+try{
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+  const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } =
+    await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
+  const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } =
+    await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  fb = { ok:true, app, auth, db, provider, signInWithPopup, signOut, onAuthStateChanged,
+         collection, addDoc, onSnapshot, query, orderBy, serverTimestamp };
+}catch(e){
+  console.warn("Firebase failed to load — running in local-only mode.", e);
+}
+
+/* ================= KANA DATA (strict basic 46 only) ================= */
+const HIRA = [
+ ["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],
+ ["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],
+ ["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],
+ ["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"],
+ ["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"],
+ ["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"],
+ ["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"],
+ ["や","ya"],["ゆ","yu"],["よ","yo"],
+ ["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],
+ ["わ","wa"],["を","wo"],["ん","n"]
+];
+const KATA = [
+ ["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],
+ ["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],
+ ["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],
+ ["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"],
+ ["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"],
+ ["ハ","ha"],["ヒ","hi"],["フ","fu"],["ヘ","he"],["ホ","ho"],
+ ["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"],
+ ["ヤ","ya"],["ユ","yu"],["ヨ","yo"],
+ ["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"],
+ ["ワ","wa"],["ヲ","wo"],["ン","n"]
+];
+
+/* visually-similar distractor groups, by kana set */
+const SIM_HIRA = [
+ ["あ","お","め","ぬ"],["い","り","こ"],["う","ら","ろ"],["え","き","さ"],["お","あ","ね"],
+ ["き","さ","ち"],["さ","き","ち","そ"],["ぬ","め","あ"],["ね","れ","わ"],["わ","ね","れ"],
+ ["る","ろ","ゐ","る"],["ろ","る","ら"],["た","な","ま"],["な","た","ほ"],["ほ","は","ま"],
+ ["は","ほ","ま"],["ま","も","は"],["も","ま","あ"],["め","ぬ","あ"],["る","ろ","う"],
+ ["し","つ","じ"],["つ","し","う"],["く","し"],["こ","い","け"],["け","は","に"]
+];
+const SIM_KATA = [
+ ["シ","ツ","ソ","ン"],["ツ","シ","ソ","ン"],["ソ","シ","ツ","ン"],["ン","シ","ツ","ソ"],
+ ["ウ","ワ","フ","ヲ"],["ワ","ウ","フ","ヲ"],["フ","ウ","ワ","ヲ"],["ヲ","ウ","ワ","フ"],
+ ["ク","ケ"],["サ","セ"],["ナ","メ"],["マ","ム"],["ロ","コ"],["ニ","コ"],["ア","マ"],["ノ","メ"]
+];
+
+function fisherYates(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pickDistractors(correctChar, pool, simGroups, countNeeded, byRomaji){
+  // try to use a predefined "visually similar" group first
+  const results = new Set();
+  const group = simGroups.find(g=>g[0]===correctChar);
+  if(group) group.slice(1).forEach(c=>results.add(c));
+  // fill remainder randomly from pool, avoiding duplicates / correct answer
+  const shuffledPool = fisherYates(pool);
+  for(const [k,r] of shuffledPool){
+    if(results.size>=countNeeded) break;
+    const key = byRomaji ? r : k;
+    const corrKey = byRomaji ? correctChar : correctChar;
+    if(key===correctChar) continue;
+    if([...results].includes(key)) continue;
+    results.add(key);
+  }
+  return fisherYates([...results]).slice(0,countNeeded);
+}
+
+function buildQuestions(setName, mode){
+  const pool = setName==="hiragana" ? HIRA : KATA;
+  const simGroups = setName==="hiragana" ? SIM_HIRA : SIM_KATA;
+  const shuffled = fisherYates(pool);
+  return shuffled.map(([kana,romaji])=>{
+    let dir = mode;
+    if(mode==="mixed") dir = Math.random()<0.5 ? "k2r" : "r2k";
+    if(dir==="k2r"){
+      const wrongK = pickDistractors(kana, pool, simGroups, 3, false); // wrong kana chars (unused)
+      // build romaji distractors matched to similar kana's romaji
+      const simRomajiPool = pool.filter(([k])=>k!==kana).map(([,r])=>r);
+      const correctIdx = kana; 
+      const group = simGroups.find(g=>g[0]===kana);
+      const romajiSet = new Set();
+      if(group){
+        group.slice(1).forEach(simKana=>{
+          const match = pool.find(([k])=>k===simKana);
+          if(match) romajiSet.add(match[1]);
+        });
+      }
+      const shuffledR = fisherYates(simRomajiPool);
+      for(const r of shuffledR){
+        if(romajiSet.size>=3) break;
+        if(r===romaji) continue;
+        romajiSet.add(r);
+      }
+      const options = fisherYates([romaji, ...[...romajiSet].slice(0,3)]);
+      return {kana, romaji, dir:"k2r", options, answer:romaji};
+    } else {
+      const group = simGroups.find(g=>g[0]===kana);
+      const kanaSet = new Set();
+      if(group) group.slice(1).forEach(k=>kanaSet.add(k));
+      const shuffledK = fisherYates(pool.map(([k])=>k));
+      for(const k of shuffledK){
+        if(kanaSet.size>=3) break;
+        if(k===kana) continue;
+        kanaSet.add(k);
+      }
+      const options = fisherYates([kana, ...[...kanaSet].slice(0,3)]);
+      return {kana, romaji, dir:"r2k", options, answer:kana};
+    }
+  });
+}
+
+/* ================= STATE ================= */
+const state = {
+  user:null,
+  screen:"home",         // home | quiz | result
+  activeSet:null,        // hiragana | katakana
+  activeMode:null,       // mixed | k2r | r2k
+  questions:[],
+  responses:{},          // qIndex -> chosen value
+  graded:false,
+  refOpen:false,
+  jpFont:"klee",         // klee | noto
+  lbRows:[],
+  lbSource:"local",      // local | live
+  lbFilter:"all",
+  lbSearch:"",
+};
+
+function toast(msg){
+  const el = document.createElement("div");
+  el.className="toast";
+  el.textContent=msg;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP";
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= AUTH ================= */
+async function doSignIn(){
+  if(!fb.ok){ toast("Firebase not configured — add your config to use Gmail login."); return; }
+  try{
+    const res = await fb.signInWithPopup(fb.auth, fb.provider);
+    state.user = res.user;
+    render();
+  }catch(e){ toast("Sign-in failed: "+(e.message||e)); }
+}
+async function doSignOut(){
+  if(fb.ok){ try{ await fb.signOut(fb.auth); }catch(e){} }
+  state.user=null; state.screen="home"; render();
+}
+if(fb.ok){
+  fb.onAuthStateChanged(fb.auth, (u)=>{ state.user=u; render(); });
+}
+
+/* ================= LEADERBOARD ================= */
+function localLBKey(){ return "kanaMaster46_leaderboard"; }
+function loadLocalLB(){
+  try{ return JSON.parse(localStorage.getItem(localLBKey())||"[]"); }catch(e){ return []; }
+}
+function saveLocalLB(rows){
+  localStorage.setItem(localLBKey(), JSON.stringify(rows));
+}
+function subscribeLB(){
+  state.lbRows = loadLocalLB();
+  state.lbSource = "local";
+  if(fb.ok){
+    try{
+      const q = fb.query(fb.collection(fb.db,"results"), fb.orderBy("createdAt","desc"));
+      fb.onSnapshot(q, (snap)=>{
+        const rows=[];
+        snap.forEach(doc=>rows.push(doc.data()));
+        if(rows.length){ state.lbRows = rows; state.lbSource="live"; render(); }
+      }, (err)=>{ console.warn("Firestore snapshot error", err); });
+    }catch(e){}
+  }
+}
+subscribeLB();
+
+async function recordResult(payload){
+  const rows = loadLocalLB();
+  rows.unshift(payload);
+  saveLocalLB(rows);
+  state.lbRows = rows; state.lbSource = fb.ok ? state.lbSource : "local";
+  if(fb.ok && state.user){
+    try{
+      await fb.addDoc(fb.collection(fb.db,"results"), {...payload, createdAt: fb.serverTimestamp()});
+    }catch(e){ console.warn("Firestore save failed, kept local backup.", e); }
+  }
+  render();
+}
+
+/* ================= QUIZ FLOW ================= */
+function startQuiz(setName, mode){
+  state.activeSet = setName;
+  state.activeMode = mode;
+  state.questions = buildQuestions(setName, mode);
+  state.responses = {};
+  state.graded = false;
+  state.screen = "quiz";
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function reshuffle(){
+  startQuiz(state.activeSet, state.activeMode);
+}
+function answerQuestion(qi, value){
+  if(state.graded) return;
+  state.responses[qi]=value;
+  render();
+}
+function submitQuiz(){
+  const total = state.questions.length;
+  const answered = Object.keys(state.responses).length;
+  if(answered<total){
+    if(!confirm(`You've answered ${answered}/${total}. Submit anyway? Unanswered will be marked wrong.`)) return;
+  }
+  state.graded = true;
+  const correct = state.questions.filter((q,i)=>state.responses[i]===q.answer).length;
+  state.lastScore = {correct, total};
+  render();
+  const pct = Math.round((correct/total)*100);
+  if(pct>=80){
+    confettiCelebrate();
+  }
+  const payload = {
+    name: state.user?.displayName || "Guest",
+    email: state.user?.email || "guest@local",
+    scriptType: state.activeSet==="hiragana" ? "Hiragana 46" : "Katakana 46",
+    score: correct, total, accuracy: pct,
+    timeTaken: state.quizTimeTaken || "—",
+    completedLabel: new Date().toLocaleString(),
+  };
+  recordResult(payload);
+}
+function confettiCelebrate(){
+  if(typeof confetti!=="function") return;
+  confetti({particleCount:140, spread:80, origin:{y:0.6}, colors:["#ef233c","#3b82f6","#ffffff"]});
+  setTimeout(()=>confetti({particleCount:80, spread:100, origin:{y:0.4}}), 300);
+}
+function goHome(){ state.screen="home"; render(); window.scrollTo({top:0}); }
+
+/* ================= RENDER ================= */
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function topNav(){
+  const u = state.user;
+  return `
+  <div class="topnav">
+    <div class="brand">
+      <div class="glyph" lang="ja">あ</div>
+      <div><h1>Kana Master 46</h1><span>JLPT N5 Hiragana &amp; Katakana practice</span></div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn small" id="fontToggle">Font: ${state.jpFont==="klee"?"Textbook":"Print"}</button>
+      ${u ? `
+        <div class="user-pill">
+          <img src="${u.photoURL||('https://ui-avatars.com/api/?name='+encodeURIComponent(u.displayName||'Guest'))}" alt="">
+          <div class="u-meta"><b>${esc(u.displayName||"Guest")}</b><small>${esc(u.email||"")}</small></div>
+        </div>
+        <button class="btn small" id="signOutBtn">Sign out</button>
+      ` : `<button class="btn small accent-h" id="signInBtn">Sign in with Google</button>`}
+    </div>
+  </div>`;
+}
+
+function loginGate(){
+  return `
+  <div class="card login-gate">
+    <div class="glyph" lang="ja">ようこそ</div>
+    <h2>Sign in to start practicing</h2>
+    <p>Sign in with your Gmail account to take tests and appear on the leaderboard.</p>
+    <button class="google-btn" id="gateSignIn">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.3 35.4 26.8 36 24 36c-5.3 0-9.8-3.1-11.3-7.7l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 3-3 5.5-5.9 7.1l6.3 5.2C39.4 37 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+    ${!fb.ok ? `<p class="muted" style="margin-top:16px;font-size:12px;">Firebase isn't configured yet — paste your project credentials into the <code>firebaseConfig</code> object at the top of the script to enable real sign-in &amp; sync.</p>`:""}
+  </div>`;
+}
+
+function referenceGrid(){
+  if(!state.refOpen) return "";
+  const rows = (set)=> set.map(([k,r])=>`
+    <div class="ref-cell" data-speak="${esc(k)}"><span class="k" lang="ja">${k}</span><span class="r">${r}</span></div>`).join("");
+  return `
+  <div class="card" style="margin-top:16px;">
+    <div class="section-head" style="margin-top:0;"><h3>Reference chart — tap a letter to hear it</h3></div>
+    <p class="muted" style="margin:0 0 6px;font-size:12.5px;">Hiragana</p>
+    <div class="ref-grid">${rows(HIRA)}</div>
+    <p class="muted" style="margin:18px 0 6px;font-size:12.5px;">Katakana</p>
+    <div class="ref-grid">${rows(KATA)}</div>
+  </div>`;
+}
+
+function leaderboardPanel(){
+  let rows = state.lbRows||[];
+  if(state.lbFilter!=="all") rows = rows.filter(r=>r.scriptType===(state.lbFilter==="hiragana"?"Hiragana 46":"Katakana 46"));
+  if(state.lbSearch){
+    const q = state.lbSearch.toLowerCase();
+    rows = rows.filter(r=> (r.name||"").toLowerCase().includes(q) || (r.email||"").toLowerCase().includes(q));
+  }
+  rows = [...rows].sort((a,b)=> (b.accuracy??0)-(a.accuracy??0));
+  return `
+  <div class="card" style="margin-top:16px;">
+    <div class="lb-toolbar">
+      <div class="tabs">
+        <button class="tab ${state.lbFilter==='all'?'active':''}" data-filter="all">All Tests</button>
+        <button class="tab ${state.lbFilter==='hiragana'?'active':''}" data-filter="hiragana">Hiragana 46</button>
+        <button class="tab ${state.lbFilter==='katakana'?'active':''}" data-filter="katakana">Katakana 46</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span class="status-pill ${state.lbSource==='live'?'live':'local'}"><span class="dot"></span>${state.lbSource==='live'?'Live Cloud Sync':'Local Backup'}</span>
+        <input class="search-input" id="lbSearch" placeholder="Search name or Gmail…" value="${esc(state.lbSearch)}">
+        <button class="btn small" id="exportCsv">Export CSV</button>
+      </div>
+    </div>
+    ${rows.length===0 ? `<div class="empty">No results yet — complete a test to appear on the leaderboard.</div>` : `
+    <div style="overflow-x:auto;">
+    <table class="lb">
+      <thead><tr><th>#</th><th>Name</th><th>Gmail</th><th>Test</th><th>Score</th><th>Accuracy</th><th>Time</th><th>Completed</th></tr></thead>
+      <tbody>
+        ${rows.map((r,i)=>`
+          <tr>
+            <td>${i+1}</td>
+            <td>${esc(r.name)}</td>
+            <td class="muted">${esc(r.email)}</td>
+            <td><span class="badge ${r.scriptType==='Hiragana 46'?'hira':'kata'}">${r.scriptType}</span></td>
+            <td>${r.score} / ${r.total}</td>
+            <td>${r.accuracy}%</td>
+            <td>${esc(r.timeTaken)}</td>
+            <td class="muted">${esc(r.completedLabel)}</td>
+          </tr>`).join("")}
+      </tbody>
+    </table>
+    </div>`}
+  </div>`;
+}
+
+function homeScreen(){
+  return `
+  ${topNav()}
+  ${!state.user ? loginGate() : `
+  <div class="hero">
+    <div class="card">
+      <h2>こんにちは, ${esc((state.user.displayName||"there").split(" ")[0])} 👋</h2>
+      <p>Two full 46-character tests, three practice modes, and smart distractors built from real-world look-alike kana. Track every attempt on the live leaderboard below.</p>
+      <div class="mode-row"><button class="btn small" id="toggleRef">${state.refOpen?"Hide":"Show"} reference chart</button>
+      <button class="btn small" id="scrollLb">View Leaderboard</button></div>
+    </div>
+    <div class="user-pill" style="align-items:flex-start;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <img src="${state.user.photoURL||''}" style="width:46px;height:46px;border-radius:50%;" alt="">
+        <div class="u-meta"><b>${esc(state.user.displayName||"")}</b><small>${esc(state.user.email||"")}</small></div>
+      </div>
+      <span class="status-pill ${state.lbSource==='live'?'live':'local'}"><span class="dot"></span>${state.lbSource==='live'?'Live Cloud Sync':'Local Backup'}</span>
+    </div>
+  </div>
+
+  <div class="test-grid">
+    <div class="card test-card hira">
+      <div class="big" lang="ja">あ</div>
+      <h3>Hiragana 46 Test</h3>
+      <p>All 46 basic hiragana, shuffled fresh every attempt.</p>
+      <div class="mode-row">
+        <button class="btn small accent-h" data-start="hiragana" data-mode="mixed">Mixed Shuffle</button>
+        <button class="btn small accent-h" data-start="hiragana" data-mode="k2r">Kana → Romaji</button>
+        <button class="btn small accent-h" data-start="hiragana" data-mode="r2k">Romaji → Kana</button>
+      </div>
+    </div>
+    <div class="card test-card kata">
+      <div class="big" lang="ja">ア</div>
+      <h3>Katakana 46 Test</h3>
+      <p>All 46 basic katakana, shuffled fresh every attempt.</p>
+      <div class="mode-row">
+        <button class="btn small accent-k" data-start="katakana" data-mode="mixed">Mixed Shuffle</button>
+        <button class="btn small accent-k" data-start="katakana" data-mode="k2r">Kana → Romaji</button>
+        <button class="btn small accent-k" data-start="katakana" data-mode="r2k">Romaji → Kana</button>
+      </div>
+    </div>
+  </div>
+
+  ${referenceGrid()}
+
+  <div class="section-head" id="lbAnchor"><h3>Results (${(state.lbRows||[]).length})</h3></div>
+  ${leaderboardPanel()}
+  `}
+  `;
+}
+
+function quizScreen(){
+  const qs = state.questions;
+  const total = qs.length;
+  const answered = Object.keys(state.responses).length;
+  const pct = Math.round((answered/total)*100);
+  return `
+  <div class="quiz-bar">
+    <div class="quiz-bar-row">
+      <div class="quiz-title">
+        ${state.activeSet==="hiragana"?"Hiragana 46 Test":"Katakana 46 Test"}
+        <small>${esc(state.user?.displayName||"Guest")} · ${esc(state.user?.email||"guest@local")}</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="count-pill">${answered} / ${total}</span>
+        <button class="btn small ghost" id="homeBtn">Home</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div>
+
+  ${state.graded ? resultBanner() : ""}
+
+  <div class="qlist">
+    ${qs.map((q,i)=>{
+      const chosen = state.responses[i];
+      const isK2R = q.dir==="k2r";
+      const correct = state.graded && chosen===q.answer;
+      const wrong = state.graded && chosen!==q.answer;
+      return `
+      <div class="card qcard ${state.graded?(correct?'graded correct':'graded wrong'):''}">
+        <div class="qtop">
+          <div class="qnum">${i+1}</div>
+          <div class="prompt ${isK2R?'':'romaji'}" ${isK2R?'lang="ja"':''}>${isK2R?q.kana:q.romaji}</div>
+        </div>
+        <div class="options">
+          ${q.options.map((opt,oi)=>{
+            const isChosen = chosen===opt;
+            const showCorrect = state.graded && opt===q.answer;
+            const showWrong = state.graded && isChosen && opt!==q.answer;
+            return `
+            <label class="opt ${isChosen?'checked':''} ${showCorrect?'show-correct':''} ${showWrong?'show-wrong':''} ${isK2R?'romajiopt':''}" ${isK2R?'':'lang="ja"'}>
+              <input type="radio" name="q${i}" value="${esc(opt)}" ${isChosen?'checked':''} ${state.graded?'disabled':''} data-qi="${i}">
+              <span ${isK2R?'':'lang="ja"'}>${esc(opt)}</span>
+            </label>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>
+
+  ${!state.graded ? `
+  <div class="submit-bar">
+    <span class="muted">${answered} of ${total} answered</span>
+    <button class="btn accent-h" id="submitBtn">Submit Test</button>
+  </div>` : `
+  <div class="score-actions">
+    <button class="btn" id="viewLbBtn">View Leaderboard</button>
+    <button class="btn accent-${state.activeSet==='hiragana'?'h':'k'}" id="retakeBtn">Reshuffle &amp; Retake</button>
+    <button class="btn ghost" id="homeBtn2">Home</button>
+  </div>`}
+  `;
+}
+
+function resultBanner(){
+  const {correct,total} = state.lastScore;
+  const pct = Math.round((correct/total)*100);
+  return `
+  <div class="card score-card" style="margin-bottom:18px;">
+    <div class="pct">${pct}%</div>
+    <div class="sub">${correct} / ${total} correct — ${state.activeSet==="hiragana"?"Hiragana 46":"Katakana 46"}</div>
+  </div>`;
+}
+
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = state.screen==="quiz" ? (topNav()+quizScreen()) : homeScreen();
+  bindEvents();
+}
+
+function bindEvents(){
+  const by = (id)=>document.getElementById(id);
+
+  by("signInBtn")?.addEventListener("click", doSignIn);
+  by("gateSignIn")?.addEventListener("click", doSignIn);
+  by("signOutBtn")?.addEventListener("click", doSignOut);
+  by("homeBtn")?.addEventListener("click", goHome);
+  by("homeBtn2")?.addEventListener("click", goHome);
+  by("toggleRef")?.addEventListener("click", ()=>{ state.refOpen=!state.refOpen; render(); });
+  by("scrollLb")?.addEventListener("click", ()=>{ by("lbAnchor")?.scrollIntoView({behavior:"smooth"}); });
+  by("submitBtn")?.addEventListener("click", submitQuiz);
+  by("retakeBtn")?.addEventListener("click", reshuffle);
+  by("viewLbBtn")?.addEventListener("click", ()=>{ goHome(); setTimeout(()=>by("lbAnchor")?.scrollIntoView({behavior:"smooth"}),50); });
+  by("fontToggle")?.addEventListener("click", ()=>{
+    state.jpFont = state.jpFont==="klee" ? "noto" : "klee";
+    document.documentElement.style.setProperty("--jp-font",
+      state.jpFont==="klee" ? "'Klee One','Noto Sans JP',serif" : "'Noto Sans JP','Klee One',serif");
+    render();
+  });
+  by("lbSearch")?.addEventListener("input",(e)=>{ state.lbSearch=e.target.value; render(); by("lbSearch")?.focus(); });
+  by("exportCsv")?.addEventListener("click", exportCsv);
+
+  document.querySelectorAll("[data-filter]").forEach(b=>{
+    b.addEventListener("click", ()=>{ state.lbFilter=b.dataset.filter; render(); });
+  });
+  document.querySelectorAll("[data-start]").forEach(b=>{
+    b.addEventListener("click", ()=> startQuiz(b.dataset.start, b.dataset.mode));
+  });
+  document.querySelectorAll("[data-speak]").forEach(cell=>{
+    cell.addEventListener("click", ()=> speak(cell.dataset.speak));
+  });
+  document.querySelectorAll("input[type=radio][data-qi]").forEach(inp=>{
+    inp.addEventListener("change", ()=> answerQuestion(Number(inp.dataset.qi), inp.value));
+  });
+}
+
+function exportCsv(){
+  const rows = state.lbRows||[];
+  const header = ["Rank","Name","Gmail","Test","Score","Total","Accuracy","Time Taken","Completed"];
+  const lines = [header.join(",")];
+  rows.forEach((r,i)=>{
+    lines.push([i+1, `"${(r.name||"").replace(/"/g,'""')}"`, r.email, r.scriptType, r.score, r.total, r.accuracy+"%", `"${r.timeTaken}"`, `"${r.completedLabel}"`].join(","));
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download="kana_master_46_leaderboard.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
